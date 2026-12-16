@@ -1,0 +1,25 @@
+server {
+    listen 80 default_server;
+    server_name _;
+    location ^~ /.well-known/acme-challenge/ {
+        root /var/www/acme;
+        try_files $uri =404;
+    }
+    location / {
+        return 308 https://${PUBLIC_HOSTNAME}$request_uri;
+    }
+}
+
+server {
+    listen 443 ssl;
+    server_name ${PUBLIC_HOSTNAME};
+    ssl_certificate /etc/letsencrypt/live/workspace/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/workspace/privkey.pem;
+    location / {
+        proxy_pass http://ui:8080;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_http_version 1.1;
+        proxy_buffering off;
+    }
+}

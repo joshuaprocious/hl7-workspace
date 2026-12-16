@@ -1,0 +1,33 @@
+services:
+  edge:
+    image: nginx:stable-alpine
+    entrypoint: ["/bin/sh", "/workspace-tls/edge.sh"]
+    environment:
+      PUBLIC_HOSTNAME: ${PUBLIC_HOSTNAME:?Set PUBLIC_HOSTNAME for HTTPS}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/tls:/workspace-tls:ro
+      - acme-webroot:/var/www/acme:ro
+      - letsencrypt:/etc/letsencrypt:ro
+    depends_on:
+      ui:
+        condition: service_healthy
+    restart: unless-stopped
+  certbot:
+    image: certbot/certbot
+    entrypoint: ["/bin/sh", "/workspace-tls/certbot.sh"]
+    environment:
+      PUBLIC_HOSTNAME: ${PUBLIC_HOSTNAME:?Set PUBLIC_HOSTNAME for HTTPS}
+      ACME_EMAIL: ${ACME_EMAIL:?Set ACME_EMAIL for HTTPS}
+    volumes:
+      - ./deploy/tls:/workspace-tls:ro
+      - acme-webroot:/var/www/acme
+      - letsencrypt:/etc/letsencrypt
+    depends_on:
+      - edge
+    restart: unless-stopped
+volumes:
+  acme-webroot:
+  letsencrypt:

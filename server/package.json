@@ -1,0 +1,8 @@
+{
+  "name": "hl7-workspace-server",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "pg": "8.16.3"
+  }
+}

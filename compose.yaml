@@ -1,0 +1,44 @@
+name: hl7-workspace
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_DB: workspace
+      POSTGRES_USER: workspace
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - workspace-db:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/10-workspace.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U workspace -d workspace"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  server:
+    build: ./server
+    environment:
+      PGHOST: db
+      PGDATABASE: workspace
+      PGUSER: workspace
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      ADMIN_TOOLING_TOKEN: ${ADMIN_TOOLING_TOKEN:-}
+      CONFLUENCE_BASE_URL: ${CONFLUENCE_BASE_URL:-}
+      CONFLUENCE_PAT: ${CONFLUENCE_PAT:-}
+      JIRA_BASE_URL: ${JIRA_BASE_URL:-}
+      JIRA_PAT: ${JIRA_PAT:-}
+    depends_on:
+      db:
+        condition: service_healthy
+  ui:
+    build: ./ui
+    ports:
+      - "127.0.0.1:${WORKSPACE_PORT:-8090}:8080"
+    depends_on:
+      - server
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/api/health"]
+      interval: 3s
+      timeout: 4s
+      retries: 20
+volumes:
+  workspace-db:
