@@ -1,0 +1,23 @@
+{
+  "name": "ui",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@tiptap/core": "3.35.2",
+    "@tiptap/extension-collaboration": "3.35.2",
+    "@tiptap/extension-table": "3.35.2",
+    "@tiptap/pm": "3.35.2",
+    "@tiptap/starter-kit": "3.35.2",
+    "@tiptap/y-tiptap": "3.3.2",
+    "esbuild": "0.28.2",
+    "y-indexeddb": "9.0.12",
+    "yjs": "13.6.33"
+  }
+}

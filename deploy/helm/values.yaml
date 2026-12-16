@@ -1,0 +1,59 @@
+images:
+  server: ""
+  ui: ""
+imagePullPolicy: IfNotPresent
+imagePullSecrets: []
+
+secrets:
+  database: hl7-workspace-db
+  migration: ""
+  admin: hl7-workspace-admin
+  connectors: hl7-workspace-connectors
+
+rollout:
+  # Change this value to replace pods after rotating Secret values.
+  revision: ""
+  minReadySeconds: 5
+  propagationSeconds: 5
+
+api:
+  replicas: 2
+  poolSize: 10
+  nodeSelector: {}
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      memory: 512Mi
+
+ui:
+  replicas: 2
+  nodeSelector: {}
+  resources:
+    requests:
+      cpu: 50m
+      memory: 32Mi
+    limits:
+      memory: 128Mi
+
+worker:
+  replicas: 1
+  poolSize: 4
+  graceSeconds: 90
+  nodeSelector: {}
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      memory: 512Mi
+
+service:
+  type: ClusterIP
+
+ingress:
+  enabled: false
+  className: ""
+  host: ""
+  tlsSecret: ""

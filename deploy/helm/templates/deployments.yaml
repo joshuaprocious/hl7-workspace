@@ -1,0 +1,109 @@
+{{- $root := . }}
+{{- $name := include "workspace.name" . }}
+{{- range $role := list "api" "ui" "worker" }}
+{{- $settings := index $root.Values $role }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}-{{ $role }}
+  labels:
+    {{- include "workspace.labels" (dict "root" $root "role" $role) | nindent 4 }}
+spec:
+  replicas: {{ $settings.replicas }}
+  minReadySeconds: {{ $root.Values.rollout.minReadySeconds }}
+  progressDeadlineSeconds: 240
+  revisionHistoryLimit: 5
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      {{- include "workspace.labels" (dict "root" $root "role" $role) | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "workspace.labels" (dict "root" $root "role" $role) | nindent 8 }}
+      annotations:
+        workspace.hl7/rollout-revision: {{ $root.Values.rollout.revision | quote }}
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: {{ if eq $role "worker" }}{{ $settings.graceSeconds }}{{ else }}40{{ end }}
+      {{- with $root.Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with $settings.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              {{- include "workspace.labels" (dict "root" $root "role" $role) | nindent 14 }}
+      containers:
+        - name: {{ $role }}
+          image: {{ if eq $role "ui" }}{{ required "Set images.ui" $root.Values.images.ui | quote }}{{ else }}{{ required "Set images.server" $root.Values.images.server | quote }}{{ end }}
+          imagePullPolicy: {{ $root.Values.imagePullPolicy }}
+          {{- if eq $role "worker" }}
+          command: ["node", "src/worker.ts"]
+          {{- end }}
+          ports:
+            - name: http
+              containerPort: {{ if eq $role "ui" }}8080{{ else }}3000{{ end }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            runAsUser: {{ if eq $role "ui" }}101{{ else }}1000{{ end }}
+            capabilities:
+              drop: ["ALL"]
+          {{- if ne $role "ui" }}
+          envFrom:
+            - secretRef:
+                name: {{ $root.Values.secrets.database }}
+            - secretRef:
+                name: {{ $root.Values.secrets.connectors }}
+                optional: true
+            {{- if eq $role "api" }}
+            - secretRef:
+                name: {{ $root.Values.secrets.admin }}
+            {{- end }}
+          env:
+            - name: WORKSPACE_RUN_MIGRATIONS
+              value: "0"
+            - name: WORKSPACE_EMBED_WORKER
+              value: "0"
+            - name: WORKSPACE_DB_POOL_SIZE
+              value: {{ $settings.poolSize | quote }}
+          {{- else }}
+          env:
+            - name: WORKSPACE_API_UPSTREAM
+              value: {{ printf "%s-api:3000" $name | quote }}
+          {{- end }}
+          startupProbe:
+            httpGet:
+              path: {{ if eq $role "api" }}/api/ready{{ else if eq $role "worker" }}/ready{{ else }}/{{ end }}
+              port: http
+            periodSeconds: 2
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: {{ if eq $role "api" }}/api/ready{{ else if eq $role "worker" }}/ready{{ else }}/{{ end }}
+              port: http
+            periodSeconds: 2
+            timeoutSeconds: 2
+            failureThreshold: 2
+          {{- if ne $role "worker" }}
+          lifecycle:
+            preStop:
+              exec:
+                command: ["sleep", {{ $root.Values.rollout.propagationSeconds | quote }}]
+          {{- end }}
+          resources:
+            {{- toYaml $settings.resources | nindent 12 }}
+{{- end }}

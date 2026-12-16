@@ -1,0 +1,73 @@
+{
+  "type": "object",
+  "properties": {
+    "api": {
+      "type": "object",
+      "properties": {
+        "replicas": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "poolSize": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 100
+        }
+      }
+    },
+    "ui": {
+      "type": "object",
+      "properties": {
+        "replicas": {
+          "type": "integer",
+          "minimum": 2
+        }
+      }
+    },
+    "worker": {
+      "type": "object",
+      "properties": {
+        "replicas": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32
+        },
+        "poolSize": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 100
+        },
+        "graceSeconds": {
+          "type": "integer",
+          "minimum": 30
+        }
+      }
+    },
+    "rollout": {
+      "type": "object",
+      "properties": {
+        "minReadySeconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 60
+        },
+        "propagationSeconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        }
+      }
+    },
+    "service": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "enum": [
+            "ClusterIP",
+            "LoadBalancer"
+          ]
+        }
+      }
+    }
+  }
+}

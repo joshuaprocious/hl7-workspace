@@ -3,6 +3,10 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "pg": "8.16.3"
+    "markdown-it": "15.1.0",
+    "pg": "8.16.3",
+    "turndown": "7.2.5",
+    "turndown-plugin-gfm": "1.0.2",
+    "yjs": "13.6.33"
   }
 }

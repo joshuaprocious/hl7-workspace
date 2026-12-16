@@ -1,0 +1,5 @@
+apiVersion: v2
+name: hl7-workspace
+description: Rolling deployments for HL7 Workspace
+type: application
+version: 0.1.0

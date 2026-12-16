@@ -16,6 +16,7 @@ services:
       retries: 20
   server:
     build: ./server
+    stop_grace_period: 30s
     environment:
       PGHOST: db
       PGDATABASE: workspace

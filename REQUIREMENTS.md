@@ -51,6 +51,8 @@ A Dockerized collaboration and lifecycle management hub for HL7 work groups. Sup
 - Design for at least 1,000 concurrent active users on a documented deployment. Define concurrency through a representative mix of browsing, searches, issue updates, live subscriptions, and simultaneous editing. Include a burst scenario in which many participants join the same meeting page.
 - Set and verify p95 response-time, error-rate, and live-edit propagation targets for the agreed workload. Record database size, CPU, memory, connection limits, and network conditions with each result.
 - Keep interactive work responsive during imports, indexing, scheduled automation, and notification delivery. Bound expensive queries and database connections. Measure request queueing and resource saturation during load tests.
+- Rolling application upgrades must preserve acknowledged draft edits, pending edits held in browser recovery, and the ability to reconnect across replicas. Review and publish must use a specific shared draft revision. A newer edit must invalidate an older publish review without deleting the draft.
+- Test a rolling replacement with multiple people editing the same draft. Check that users reconnect and converge, in-progress edits remain recoverable, and the published revision stays separate from later draft edits.
 - Verify sustained and peak load before claiming the capacity target is met. Document bottlenecks and the infrastructure needed to reproduce the results.
 ## Proposed delivery order
 

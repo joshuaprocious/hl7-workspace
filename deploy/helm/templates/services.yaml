@@ -1,0 +1,27 @@
+{{- $root := . }}
+{{- $name := include "workspace.name" . }}
+{{- range $role := list "api" "ui" }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}-{{ $role }}
+spec:
+  type: {{ if eq $role "ui" }}{{ $root.Values.service.type }}{{ else }}ClusterIP{{ end }}
+  selector:
+    {{- include "workspace.labels" (dict "root" $root "role" $role) | nindent 4 }}
+  ports:
+    - name: http
+      port: {{ if eq $role "ui" }}80{{ else }}3000{{ end }}
+      targetPort: http
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ $name }}-{{ $role }}
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels:
+      {{- include "workspace.labels" (dict "root" $root "role" $role) | nindent 6 }}
+{{- end }}
